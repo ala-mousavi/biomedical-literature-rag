@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<!-- Synthetic efetch response for offline tests. PMIDs and content are fictional. -->
+<PubmedArticleSet>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID Version="1">90000001</PMID>
+      <Article>
+        <Journal>
+          <JournalIssue><PubDate><Year>2021</Year></PubDate></JournalIssue>
+          <Title>Journal of Synthetic Genetics</Title>
+        </Journal>
+        <ArticleTitle>GBA1 variants in a <i>synthetic</i> Parkinson cohort</ArticleTitle>
+        <Abstract>
+          <AbstractText Label="BACKGROUND">Background text.</AbstractText>
+          <AbstractText Label="RESULTS">Results text.</AbstractText>
+        </Abstract>
+        <AuthorList>
+          <Author><LastName>Rossi</LastName><ForeName>Anna</ForeName></Author>
+          <Author><CollectiveName>Synthetic Consortium</CollectiveName></Author>
+        </AuthorList>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+  <PubmedArticle>
+    <MedlineCitation>
+      <PMID Version="1">90000002</PMID>
+      <Article>
+        <Journal>
+          <JournalIssue><PubDate><MedlineDate>2019 Jan-Feb</MedlineDate></PubDate></JournalIssue>
+          <Title>Another Journal</Title>
+        </Journal>
+        <ArticleTitle>An article without an abstract</ArticleTitle>
+        <AuthorList>
+          <Author><LastName>A</LastName><ForeName>One</ForeName></Author>
+          <Author><LastName>B</LastName><ForeName>Two</ForeName></Author>
+          <Author><LastName>C</LastName><ForeName>Three</ForeName></Author>
+          <Author><LastName>D</LastName><ForeName>Four</ForeName></Author>
+          <Author><LastName>E</LastName><ForeName>Five</ForeName></Author>
+          <Author><LastName>F</LastName><ForeName>Six</ForeName></Author>
+          <Author><LastName>G</LastName><ForeName>Seven</ForeName></Author>
+        </AuthorList>
+      </Article>
+    </MedlineCitation>
+  </PubmedArticle>
+</PubmedArticleSet>
