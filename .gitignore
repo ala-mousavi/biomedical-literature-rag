@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+.cache/
+.pytest_cache/
+.DS_Store
+eval/candidates.md

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "biolitrag"
+version = "0.2.0"
+description = "Citation-aware retrieval over PubMed abstracts, with a benchmark for evaluating retrieval in clinical genetics."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ala Mousavi" }]
+keywords = ["bioinformatics", "pubmed", "rag", "retrieval", "llm", "genomics"]
+dependencies = [
+    "requests>=2.31",
+    "numpy>=1.26",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+embeddings = ["sentence-transformers>=3.0"]
+llm = ["openai>=1.40"]
+dev = ["pytest>=8.0"]
+all = ["sentence-transformers>=3.0", "openai>=1.40", "pytest>=8.0"]
+
+[project.scripts]
+biolitrag = "biolitrag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
