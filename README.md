@@ -1,0 +1,140 @@
+# Biomedical Literature RAG
+
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
+**Citation-aware retrieval over PubMed abstracts, with a benchmark for measuring how well it finds the right papers in clinical genetics.**
+
+Most retrieval-augmented generation (RAG) demos show that a pipeline *runs*. This project also measures whether it *retrieves the right evidence*. It compares PubMed's own ranking with general-purpose and biomedical embedding models on an expert-annotated set of questions about Parkinson disease genetics (GBA1 and its pseudogene, LRRK2, PRKN, variant interpretation).
+
+> **Scope:** a research-literature exploration tool. It is not a clinical decision-support system and does not diagnose or recommend treatment. Always verify claims against the original article.
+
+## What it does
+
+- **Query rewriting:** turns a natural-language question into a keyword query that PubMed handles well. Explicit PubMed syntax (`[MeSH Terms]`, `AND`, quotes) is passed through unchanged.
+- **Retrieval:** searches PubMed through NCBI E-utilities, following NCBI usage guidelines (tool/email identification, rate limits, optional API key).
+- **Semantic ranking:** re-ranks abstracts by cosine similarity using a [sentence-transformers](https://www.sbert.net/) model that runs locally.
+- **Grounded synthesis (optional):** an LLM answers using *only* the retrieved abstracts and cites each claim as `[PMID:…]`.
+- **Citation check:** every PMID in the LLM answer is verified against the retrieved evidence, and invented or out-of-context citations are flagged.
+- **Reproducibility:** PubMed responses are cached on disk, so a benchmark can be re-run on exactly the same literature.
+- **Evaluation:** Recall@k, MRR and pool recall on a curated benchmark (see [`eval/`](eval/)).
+
+## Architecture
+
+```text
+Question ──► Query rewriting ──► PubMed E-utilities (esearch + efetch, cached)
+                                          │
+                                          ▼
+                               Candidate abstracts (pool)
+                                          │
+                                          ▼
+                     Embedding-based ranking (MiniLM / PubMedBERT)
+                                          │
+                     ┌────────────────────┴────────────────────┐
+                     ▼                                         ▼
+            Evidence-only output                 LLM synthesis with [PMID] citations
+            (default, no API key)                              │
+                                                               ▼
+                                                     Citation verification
+```
+
+## Installation
+
+Python 3.10+.
+
+```bash
+cd biomedical-literature-rag
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[all]"
+cp .env.example .env               # then add NCBI_EMAIL (and optionally keys)
+```
+
+Optional extras: `.[embeddings]` for ranking, `.[llm]` for synthesis, `.[dev]` for tests.
+
+## Usage
+
+Retrieve and rank evidence (no API key needed):
+
+```bash
+biolitrag ask "What is known about GBA1 variants in Parkinson disease?" --top-k 5
+```
+
+Use a biomedical embedding model instead:
+
+```bash
+biolitrag ask "How does GBAP1 complicate GBA1 variant calling?" --model NeuML/pubmedbert-base-embeddings
+```
+
+Add an LLM-written synthesis with a citation check (requires `OPENAI_API_KEY` in `.env`):
+
+```bash
+biolitrag ask "Are GBA1 variants associated with dementia with Lewy bodies?" --generate
+```
+
+`python -m biolitrag …` works as well.
+
+## Evaluation
+
+The benchmark in [`eval/benchmark.jsonl`](eval/benchmark.jsonl) contains 15 questions from Parkinson disease genetics. Relevant PMIDs are annotated manually, following the protocol in [`eval/README.md`](eval/README.md).
+
+```bash
+biolitrag candidates      # export candidate pools for annotation
+biolitrag evaluate        # compare rankers -> eval/results.md
+```
+
+Three rankers are compared on the same candidate pool:
+
+| Ranker | Description |
+|---|---|
+| PubMed relevance order | PubMed's own Best Match ranking (baseline) |
+| all-MiniLM-L6-v2 | General-purpose sentence embedding model |
+| pubmedbert-base-embeddings | Embedding model trained on biomedical text |
+
+Results: see [`eval/results.md`](eval/results.md).
+
+## Project structure
+
+```text
+biomedical-literature-rag/
+├── src/biolitrag/
+│   ├── pubmed.py       # E-utilities client, XML parsing, cache
+│   ├── query.py        # question -> PubMed query
+│   ├── retrieval.py    # embedding-based ranking
+│   ├── generate.py     # grounded prompt, LLM call, citation check
+│   ├── evaluate.py     # benchmark metrics (Recall@k, MRR, pool recall)
+│   └── cli.py          # `biolitrag ask | candidates | evaluate`
+├── eval/               # benchmark questions, annotation protocol, results
+├── tests/              # offline tests (fixtures and fake embedder; no network, no models)
+├── .github/workflows/  # CI: tests on Python 3.10 and 3.12
+└── pyproject.toml
+```
+
+## Testing
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+The tests run offline. PubMed responses are simulated with an XML fixture, and the embedding model is replaced by a deterministic stand-in. CI therefore runs in seconds without downloading PyTorch or models.
+
+## Limitations
+
+- Abstracts only, not full text. Similarity is not a measure of evidence quality.
+- Benchmark annotations come from a single annotator and are judged on abstracts.
+- PubMed results change over time; the cache and the run date in `results.md` make runs traceable.
+- LLM summaries can still misstate findings even when citations are valid. The citation check verifies *which* papers are cited, not *what* is claimed about them.
+- Never use private, identifiable or confidential patient data with this tool.
+
+## Roadmap
+
+- Hybrid retrieval (BM25 + embeddings) and a cross-encoder re-ranker
+- Claim-level faithfulness check of LLM answers against the cited abstracts
+- Filters for article type (e.g. meta-analysis, cohort study) and publication date
+- Small Streamlit interface
+
+## Author
+
+**Ala Mousavi**, MSc Molecular Biology and Genetics (Digital Biology), University of Pavia.
+Interests: bioinformatics, clinical genomics and applied LLMs for biomedical research.
