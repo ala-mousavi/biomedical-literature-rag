@@ -7,7 +7,7 @@
 
 Most retrieval-augmented generation (RAG) demos show that a pipeline *runs*. This project is also built to measure whether it *retrieves the right evidence*, by comparing PubMed's own ranking with general-purpose and biomedical embedding models on questions about Parkinson disease genetics (GBA1 and its pseudogene, LRRK2, PRKN, variant interpretation).
 
-> **Benchmark status:** the 15 questions and the evaluation code are ready. The relevant papers have not been annotated yet, so there are no results to report.
+> **Benchmark status:** the 14 questions and the evaluation code are ready. The relevant papers have not been annotated yet, so there are no results to report.
 
 > **Scope:** a research-literature exploration tool. It is not a clinical decision-support system and does not diagnose or recommend treatment. Always verify claims against the original article.
 
@@ -78,7 +78,7 @@ biolitrag ask "Are GBA1 variants associated with dementia with Lewy bodies?" --g
 
 ## Evaluation
 
-The benchmark in [`eval/benchmark.jsonl`](eval/benchmark.jsonl) contains 15 questions from Parkinson disease genetics. The relevant PMIDs are still to be annotated manually, following the protocol in [`eval/README.md`](eval/README.md).
+The benchmark in [`eval/benchmark.jsonl`](eval/benchmark.jsonl) contains 14 questions from Parkinson disease genetics. The relevant PMIDs are still to be annotated manually, following the protocol in [`eval/README.md`](eval/README.md).
 
 ```bash
 biolitrag candidates      # export candidate pools for annotation

@@ -1,6 +1,6 @@
 # Retrieval benchmark
 
-`benchmark.jsonl` holds 15 questions from clinical genetics of Parkinson disease
+`benchmark.jsonl` holds 14 questions from clinical genetics of Parkinson disease
 (GBA1 and its pseudogene, LRRK2, PRKN, variant interpretation, sequencing methods).
 Each question will be paired with the PMIDs judged relevant by the annotator.
 
