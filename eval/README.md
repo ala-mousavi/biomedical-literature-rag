@@ -4,7 +4,7 @@
 (GBA1 and its pseudogene, LRRK2, PRKN, variant interpretation, sequencing methods).
 Each question will be paired with the PMIDs judged relevant by the annotator.
 
-**Status:** the labels for q01, q02, q03, q04 and q14 are preliminary and still under review. `relevant_pmids` is empty for the questions not labelled yet.
+**Status:** the labels for q01, q02, q03, q04 and q14 have been reviewed by the author. `relevant_pmids` is empty for the questions not labelled yet.
 
 Questions with a `pubmed_query` field use that search instead of the automatic one, which returned too few articles for them.
 
@@ -64,6 +64,6 @@ Articles without an abstract are not labelled, because the embedding models do n
 
 ## Known limitations
 
-- The labels are preliminary. There is no second annotator or agreement score.
+- The labels were reviewed by one person. There is no second annotator or agreement score.
 - Relevance is judged on abstracts, not full texts.
 - PubMed indexing changes over time, so record the run date (written automatically into `results.md`).
