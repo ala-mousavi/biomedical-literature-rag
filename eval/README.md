@@ -4,7 +4,9 @@
 (GBA1 and its pseudogene, LRRK2, PRKN, variant interpretation, sequencing methods).
 Each question will be paired with the PMIDs judged relevant by the annotator.
 
-**Status:** annotation has not been completed; `relevant_pmids` is empty for questions still to be annotated.
+**Status:** the labels for q01, q02 and q04 are preliminary and still under review. `relevant_pmids` is empty for the questions not labelled yet.
+
+Questions with a `pubmed_query` field use that search instead of the automatic one, which returned too few articles for them.
 
 ## Annotation protocol
 
@@ -48,6 +50,6 @@ Each question will be paired with the PMIDs judged relevant by the annotator.
 
 ## Known limitations
 
-- The annotations will come from a single person. A second annotator and an agreement score would make them stronger.
+- The labels are preliminary. There is no second annotator or agreement score.
 - Relevance is judged on abstracts, not full texts.
 - PubMed indexing changes over time, so record the run date (written automatically into `results.md`).
