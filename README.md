@@ -7,7 +7,7 @@
 
 Most retrieval-augmented generation (RAG) demos show that a pipeline *runs*. This project is also built to measure whether it *retrieves the right evidence*, by comparing PubMed's own ranking with general-purpose and biomedical embedding models on questions about Parkinson disease genetics (GBA1 and its pseudogene, LRRK2, PRKN, variant interpretation).
 
-> **Benchmark status:** the 14 questions and the evaluation code are ready. Preliminary relevance labels exist for 3 of them (q01, q02, q04) and are still under review. There are no results to report yet.
+> **Benchmark status:** the 14 questions and the evaluation code are ready. Preliminary relevance labels exist for 5 of them (q01, q02, q03, q04, q14) and are still under review. There are no results to report yet.
 
 > **Scope:** a research-literature exploration tool. It is not a clinical decision-support system and does not diagnose or recommend treatment. Always verify claims against the original article.
 
@@ -78,7 +78,7 @@ biolitrag ask "Are GBA1 variants associated with dementia with Lewy bodies?" --g
 
 ## Evaluation
 
-The benchmark in [`eval/benchmark.jsonl`](eval/benchmark.jsonl) contains 14 questions from Parkinson disease genetics. Preliminary relevance labels are available for q01, q02 and q04; the other questions are not labelled yet. See [`eval/README.md`](eval/README.md) for the protocol.
+The benchmark in [`eval/benchmark.jsonl`](eval/benchmark.jsonl) contains 14 questions from Parkinson disease genetics. Preliminary relevance labels are available for q01, q02, q03, q04 and q14; the other questions are not labelled yet. See [`eval/README.md`](eval/README.md) for the protocol.
 
 ```bash
 biolitrag candidates      # export candidate pools for annotation
@@ -125,7 +125,7 @@ The tests run offline. PubMed responses are simulated with an XML fixture, and t
 ## Limitations
 
 - Abstracts only, not full text. Similarity is not a measure of evidence quality.
-- The relevance labels are preliminary, cover 3 of 14 questions and are based on abstracts. They are not a finalized reference set.
+- The relevance labels are preliminary, cover 5 of 14 questions and are based on abstracts. They are not a finalized reference set.
 - PubMed results change over time; the cache and the run date in `results.md` make runs traceable.
 - LLM summaries can still misstate findings even when citations are valid. The citation check verifies *which* papers are cited, not *what* is claimed about them.
 - Never use private, identifiable or confidential patient data with this tool.

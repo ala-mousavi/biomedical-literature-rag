@@ -4,7 +4,7 @@
 (GBA1 and its pseudogene, LRRK2, PRKN, variant interpretation, sequencing methods).
 Each question will be paired with the PMIDs judged relevant by the annotator.
 
-**Status:** the labels for q01, q02 and q04 are preliminary and still under review. `relevant_pmids` is empty for the questions not labelled yet.
+**Status:** the labels for q01, q02, q03, q04 and q14 are preliminary and still under review. `relevant_pmids` is empty for the questions not labelled yet.
 
 Questions with a `pubmed_query` field use that search instead of the automatic one, which returned too few articles for them.
 
@@ -41,6 +41,20 @@ Questions with a `pubmed_query` field use that search instead of the automatic o
 
    Results are written to `eval/results.md`. PubMed responses are cached in
    `.cache/pubmed/`, so re-runs use exactly the same literature.
+
+## Relevance criteria
+
+An article counts as relevant if its abstract:
+
+| Question | Criterion |
+|---|---|
+| q01 | reports the overall share of GBA1 carriers among patients with Parkinson disease |
+| q02 | compares Parkinson disease risk between severe and mild GBA1 variants |
+| q03 | reports whether GBA1 status is linked to cognitive decline or dementia in patients with Parkinson disease |
+| q04 | shows how the pseudogene interferes with GBA1 variant detection by short-read sequencing |
+| q14 | reports a result in patients with Parkinson disease of a treatment that targets glucocerebrosidase or its pathway |
+
+Articles without an abstract are not labelled, because the embedding models do not rank them.
 
 ## Metrics
 
