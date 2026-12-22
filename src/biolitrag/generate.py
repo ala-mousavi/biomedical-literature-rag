@@ -8,7 +8,8 @@ from typing import Iterable, Sequence
 
 from biolitrag.pubmed import Article
 
-CITATION = re.compile(r"PMID:\s*(\d+)")
+# A bracketed citation, which may list several PMIDs ([PMID:1, 2]), or a bare "PMID: 1".
+CITATION = re.compile(r"\[[^\]]*PMID[^\]]*\]|PMIDs?:?\s*\d+", re.IGNORECASE)
 
 SYSTEM_PROMPT = "Answer carefully, cite PMIDs, and never invent evidence."
 
@@ -44,6 +45,15 @@ def generate_answer(prompt: str, model: str | None = None) -> str:
     return result.choices[0].message.content or ""
 
 
+def extract_pmids(answer: str) -> list[str]:
+    """Return the PMIDs cited in an answer, in order and without duplicates."""
+    pmids: list[str] = []
+    for citation in CITATION.findall(answer):
+        after_label = citation[citation.upper().index("PMID") :]
+        pmids += re.findall(r"\d+", after_label)
+    return list(dict.fromkeys(pmids))
+
+
 @dataclass
 class CitationReport:
     cited: list[str]
@@ -58,7 +68,7 @@ class CitationReport:
 def check_citations(answer: str, evidence_pmids: Iterable[str]) -> CitationReport:
     """Verify that every PMID cited in an answer was actually part of the evidence."""
     allowed = list(dict.fromkeys(evidence_pmids))
-    cited = list(dict.fromkeys(CITATION.findall(answer)))
+    cited = extract_pmids(answer)
     return CitationReport(
         cited=cited,
         unsupported=[p for p in cited if p not in allowed],
