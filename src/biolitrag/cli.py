@@ -1,4 +1,4 @@
-"""Command-line interface: `biolitrag ask`, `biolitrag candidates`, `biolitrag evaluate`."""
+"""Command-line interface: `biolitrag ask`, `biolitrag candidates`, `biolitrag annotate`, `biolitrag evaluate`."""
 from __future__ import annotations
 
 import argparse
@@ -50,19 +50,38 @@ def cmd_ask(args: argparse.Namespace) -> None:
 def cmd_candidates(args: argparse.Namespace) -> None:
     from biolitrag.evaluate import load_benchmark, write_candidates
 
+    if Path(args.output).exists() and not args.force:
+        raise SystemExit(f"{args.output} already exists and may contain annotations. Use --force to overwrite it.")
     write_candidates(load_benchmark(args.benchmark), PubMedClient(), args.output, args.max_results)
     print(f"Wrote candidate pools to {args.output}")
 
 
+def cmd_annotate(args: argparse.Namespace) -> None:
+    from biolitrag.evaluate import apply_annotations, load_benchmark, read_annotations, save_benchmark
+
+    if not Path(args.candidates).exists():
+        raise SystemExit(f"{args.candidates} not found. Run `biolitrag candidates` first.")
+    benchmark = apply_annotations(load_benchmark(args.benchmark), read_annotations(args.candidates))
+    save_benchmark(benchmark, args.benchmark)
+    for item in benchmark:
+        print(f"{item['id']}: {len(item['relevant_pmids'])} relevant")
+    done = sum(bool(item["relevant_pmids"]) for item in benchmark)
+    print(f"{done} of {len(benchmark)} questions annotated")
+
+
 def cmd_evaluate(args: argparse.Namespace) -> None:
     from biolitrag.evaluate import evaluate, load_benchmark
+
+    benchmark = load_benchmark(args.benchmark)
+    if not any(item["relevant_pmids"] for item in benchmark):
+        raise SystemExit("No questions are annotated yet, so there is nothing to evaluate. See eval/README.md.")
 
     rankers = {"PubMed relevance order": lambda _q, pool: [a.pmid for a in pool]}
     for model in args.models:
         embedder = get_embedder(model)
         rankers[model.split("/")[-1]] = lambda q, pool, e=embedder: [a.pmid for a, _ in rank_articles(q, pool, e)]
 
-    result = evaluate(load_benchmark(args.benchmark), PubMedClient(), rankers, args.max_results)
+    result = evaluate(benchmark, PubMedClient(), rankers, args.max_results)
     table = result.to_markdown()
     print(table)
     if args.output:
@@ -88,7 +107,13 @@ def build_parser() -> argparse.ArgumentParser:
     cand.add_argument("--benchmark", default="eval/benchmark.jsonl")
     cand.add_argument("--output", default="eval/candidates.md")
     cand.add_argument("--max-results", type=int, default=50)
+    cand.add_argument("--force", action="store_true", help="Overwrite an existing candidates file")
     cand.set_defaults(func=cmd_candidates)
+
+    ann = sub.add_parser("annotate", help="Save ticked candidates into the benchmark")
+    ann.add_argument("--benchmark", default="eval/benchmark.jsonl")
+    ann.add_argument("--candidates", default="eval/candidates.md")
+    ann.set_defaults(func=cmd_annotate)
 
     ev = sub.add_parser("evaluate", help="Compare rankers on the annotated benchmark")
     ev.add_argument("--benchmark", default="eval/benchmark.jsonl")

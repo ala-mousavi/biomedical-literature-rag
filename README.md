@@ -3,9 +3,11 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-**Citation-aware retrieval over PubMed abstracts, with a benchmark for measuring how well it finds the right papers in clinical genetics.**
+**Citation-aware retrieval over PubMed abstracts, with a benchmark (annotation in progress) for measuring how well it finds the right papers in clinical genetics.**
 
-Most retrieval-augmented generation (RAG) demos show that a pipeline *runs*. This project also measures whether it *retrieves the right evidence*. It compares PubMed's own ranking with general-purpose and biomedical embedding models on an expert-annotated set of questions about Parkinson disease genetics (GBA1 and its pseudogene, LRRK2, PRKN, variant interpretation).
+Most retrieval-augmented generation (RAG) demos show that a pipeline *runs*. This project is also built to measure whether it *retrieves the right evidence*, by comparing PubMed's own ranking with general-purpose and biomedical embedding models on questions about Parkinson disease genetics (GBA1 and its pseudogene, LRRK2, PRKN, variant interpretation).
+
+> **Benchmark status:** the 15 questions and the evaluation code are ready. The relevant papers have not been annotated yet, so there are no results to report.
 
 > **Scope:** a research-literature exploration tool. It is not a clinical decision-support system and does not diagnose or recommend treatment. Always verify claims against the original article.
 
@@ -17,7 +19,7 @@ Most retrieval-augmented generation (RAG) demos show that a pipeline *runs*. Thi
 - **Grounded synthesis (optional):** an LLM answers using *only* the retrieved abstracts and cites each claim as `[PMID:…]`.
 - **Citation check:** every PMID in the LLM answer is verified against the retrieved evidence, and invented or out-of-context citations are flagged.
 - **Reproducibility:** PubMed responses are cached on disk, so a benchmark can be re-run on exactly the same literature.
-- **Evaluation:** Recall@k, MRR and pool recall on a curated benchmark (see [`eval/`](eval/)).
+- **Evaluation:** Recall@k, MRR and pool recall, for a benchmark whose annotation is in progress (see [`eval/`](eval/)).
 
 ## Architecture
 
@@ -76,14 +78,15 @@ biolitrag ask "Are GBA1 variants associated with dementia with Lewy bodies?" --g
 
 ## Evaluation
 
-The benchmark in [`eval/benchmark.jsonl`](eval/benchmark.jsonl) contains 15 questions from Parkinson disease genetics. Relevant PMIDs are annotated manually, following the protocol in [`eval/README.md`](eval/README.md).
+The benchmark in [`eval/benchmark.jsonl`](eval/benchmark.jsonl) contains 15 questions from Parkinson disease genetics. The relevant PMIDs are still to be annotated manually, following the protocol in [`eval/README.md`](eval/README.md).
 
 ```bash
 biolitrag candidates      # export candidate pools for annotation
+biolitrag annotate        # save the ticked papers into eval/benchmark.jsonl
 biolitrag evaluate        # compare rankers -> eval/results.md
 ```
 
-Three rankers are compared on the same candidate pool:
+Three rankers will be compared on the same candidate pool:
 
 | Ranker | Description |
 |---|---|
@@ -91,7 +94,7 @@ Three rankers are compared on the same candidate pool:
 | all-MiniLM-L6-v2 | General-purpose sentence embedding model |
 | pubmedbert-base-embeddings | Embedding model trained on biomedical text |
 
-Results: see [`eval/results.md`](eval/results.md).
+Results will be published in [`eval/results.md`](eval/results.md) once annotation is complete.
 
 ## Project structure
 
@@ -103,7 +106,7 @@ biomedical-literature-rag/
 │   ├── retrieval.py    # embedding-based ranking
 │   ├── generate.py     # grounded prompt, LLM call, citation check
 │   ├── evaluate.py     # benchmark metrics (Recall@k, MRR, pool recall)
-│   └── cli.py          # `biolitrag ask | candidates | evaluate`
+│   └── cli.py          # `biolitrag ask | candidates | annotate | evaluate`
 ├── eval/               # benchmark questions, annotation protocol, results
 ├── tests/              # offline tests (fixtures and fake embedder; no network, no models)
 ├── .github/workflows/  # CI: tests on Python 3.10 and 3.12
@@ -122,7 +125,7 @@ The tests run offline. PubMed responses are simulated with an XML fixture, and t
 ## Limitations
 
 - Abstracts only, not full text. Similarity is not a measure of evidence quality.
-- Benchmark annotations come from a single annotator and are judged on abstracts.
+- The benchmark is not annotated yet. Annotations will come from a single annotator and be judged on abstracts.
 - PubMed results change over time; the cache and the run date in `results.md` make runs traceable.
 - LLM summaries can still misstate findings even when citations are valid. The citation check verifies *which* papers are cited, not *what* is claimed about them.
 - Never use private, identifiable or confidential patient data with this tool.

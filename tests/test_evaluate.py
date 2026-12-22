@@ -2,7 +2,16 @@ import json
 
 from conftest import make_article
 
-from biolitrag.evaluate import evaluate, load_benchmark, recall_at_k, reciprocal_rank
+from biolitrag.evaluate import (
+    apply_annotations,
+    evaluate,
+    load_benchmark,
+    read_annotations,
+    recall_at_k,
+    reciprocal_rank,
+    save_benchmark,
+    write_candidates,
+)
 
 
 def test_metrics():
@@ -49,3 +58,18 @@ def test_evaluate_compares_rankers_and_skips_unannotated():
     assert result.scores["forward"].mean_recall(1) == 0.0
     assert result.scores["forward"].mrr == 1 / 3
     assert "| reverse | 0.500 | 0.500 | 1.000 |" in result.to_markdown()
+
+
+def test_ticked_candidates_are_saved_and_survive_a_new_export(tmp_path):
+    bench, cands = tmp_path / "b.jsonl", tmp_path / "c.md"
+    client = FakeClient([make_article("1", "x"), make_article("2", "y")])
+    # 404 was added by hand and is not in the pool
+    save_benchmark([{"id": "q1", "question": "Q?", "relevant_pmids": ["404"]}], bench)
+
+    write_candidates(load_benchmark(bench), client, cands)
+    cands.write_text(cands.read_text().replace("- [ ] **2**", "- [x] **2**"))
+    save_benchmark(apply_annotations(load_benchmark(bench), read_annotations(cands)), bench)
+    assert load_benchmark(bench)[0]["relevant_pmids"] == ["2", "404"]
+
+    write_candidates(load_benchmark(bench), client, cands)
+    assert read_annotations(cands) == {"q1": {"1": False, "2": True}}

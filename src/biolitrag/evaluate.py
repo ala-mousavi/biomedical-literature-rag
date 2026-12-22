@@ -11,7 +11,9 @@ upper bound separately, so retrieval errors and ranking errors can be told apart
 """
 from __future__ import annotations
 
+import html
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -138,6 +140,42 @@ def write_candidates(benchmark: Sequence[dict], client: PubMedClient, path: str 
         query = item.get("pubmed_query") or to_pubmed_query(item["question"])
         lines += [f"## {item['id']}: {item['question']}", f"PubMed query: `{query}`", ""]
         for article in candidate_pool(item, client, max_results):
-            lines.append(f"- [ ] **{article.pmid}** - {article.title} ({article.year}, {article.journal})")
+            mark = "x" if article.pmid in item["relevant_pmids"] else " "
+            title = " ".join(article.title.split())
+            abstract = html.escape(" ".join(article.abstract.split()))
+            lines.append(f"- [{mark}] **{article.pmid}** - {title} ({article.year}, {article.journal})")
+            lines.append(f"  <details><summary>Abstract</summary>{abstract}</details>")
         lines.append("")
     Path(path).write_text("\n".join(lines), encoding="utf-8")
+
+
+SECTION = re.compile(r"^## ([^:\s]+):")
+CANDIDATE = re.compile(r"^- \[([ xX])\] \*\*(\d+)\*\*")
+
+
+def read_annotations(path: str | Path) -> dict[str, dict[str, bool]]:
+    """Read a candidates file as {question id: {PMID: ticked}}."""
+    annotations: dict[str, dict[str, bool]] = {}
+    current: dict[str, bool] | None = None
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if match := SECTION.match(line):
+            current = annotations.setdefault(match.group(1), {})
+        elif current is not None and (match := CANDIDATE.match(line)):
+            current[match.group(2)] = match.group(1) != " "
+    return annotations
+
+
+def apply_annotations(benchmark: Sequence[dict], annotations: dict[str, dict[str, bool]]) -> list[dict]:
+    """Update relevant PMIDs from ticks, keeping PMIDs added by hand from outside the pool."""
+    updated = []
+    for item in benchmark:
+        listed = annotations.get(item["id"], {})
+        by_hand = [p for p in item["relevant_pmids"] if p not in listed]
+        ticked = [p for p, is_relevant in listed.items() if is_relevant]
+        updated.append({**item, "relevant_pmids": ticked + by_hand})
+    return updated
+
+
+def save_benchmark(benchmark: Sequence[dict], path: str | Path) -> None:
+    lines = [json.dumps(item, ensure_ascii=False) for item in benchmark]
+    Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
