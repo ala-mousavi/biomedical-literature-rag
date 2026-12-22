@@ -157,5 +157,5 @@ The tests run offline. PubMed responses are simulated with an XML fixture, and t
 
 ## Author
 
-**Ala Mousavi**, MSc Molecular Biology and Genetics (Digital Biology), University of Pavia.
+**Ala Mousavi**, MSc student in Molecular Biology and Genetics (Digital Biology), University of Pavia.
 Interests: bioinformatics, clinical genomics and applied LLMs for biomedical research.
